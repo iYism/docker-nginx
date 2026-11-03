@@ -14,24 +14,25 @@ ARG BUILD_DIR=/tmp/.build.nginx
 FROM rockylinux:9 AS builder
 LABEL maintainer="iYism <admin@iyism.com>"
 
-# Component versions
-ENV NGINX_VERSION=1.31.1 \
+# Component versions (checked 2026-11-03).
+# Keep OpenSSL on 3.5 LTS for the OpenResty session callback patch below.
+ENV NGINX_VERSION=1.31.8 \
     ZLIB_VERSION=1.3.2 \
-    PCRE2_VERSION=10.47 \
-    OPENSSL_VERSION=3.5.7 \
+    PCRE2_VERSION=10.49 \
+    OPENSSL_VERSION=3.5.9 \
     OPENSSL_PATCH_VERSION=3.5.5 \
     OPENSSL_PATCH_URL= \
     GEOIP_VERSION=1.6.12 \
-    LIBMAXMINDDB_VERSION=1.13.3 \
-    BROTLI_VERSION=1.2.0 \
-    NGX_BROTLI_VERSION=master \
+    LIBMAXMINDDB_VERSION=1.14.1 \
+    BROTLI_VERSION=1.2.1 \
+    NGX_BROTLI_VERSION=53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1 \
     NGX_GEOIP2_VERSION=3.4 \
-    NGX_DEVEL_KIT_VERSION=0.3.4 \
-    LUAJIT_VERSION=2.1-20260606 \
-    ECHO_NGINX_VERSION=0.64 \
-    LUA_NGINX_VERSION=0.10.31 \
-    LUA_CJSON_VERSION=2.1.0.17 \
-    RESTY_CORE_VERSION=0.1.34rc3 \
+    NGX_DEVEL_KIT_VERSION=0.3.6 \
+    LUAJIT_VERSION=2.1-20261023 \
+    ECHO_NGINX_VERSION=0.66 \
+    LUA_NGINX_VERSION=0.10.32rc7 \
+    LUA_CJSON_VERSION=2.1.0.20 \
+    RESTY_CORE_VERSION=0.1.35rc2 \
     RESTY_LOCK_VERSION=0.09 \
     RESTY_LRUCACHE_VERSION=0.15
 
@@ -54,6 +55,7 @@ RUN set -x \
 # Mkdir basedir
     && mkdir -p ${LUA_LIB} ${LUA_MOD} \
 # Install development packages
+    && dnf -q -d 0 upgrade -y \
     && dnf -q -d 0 install -y make cmake gcc gcc-c++ autoconf automake \
         perl diffutils patch libtool procps-ng gd-devel libxslt-devel libxml2-devel \
 # Install zlib
@@ -82,7 +84,7 @@ RUN set -x \
 # Apply a custom OpenSSL patch (optional). Skipped when OPENSSL_PATCH_VERSION is empty.
 # OPENSSL_PATCH_URL overrides the source; otherwise the OpenResty sess_set_get_cb_yield
 # patch matching OPENSSL_PATCH_VERSION is used (the patch label may trail OPENSSL_VERSION
-# when a newer patch is not published yet, e.g. build 3.5.7 + patch 3.5.5).
+# when a newer patch is not published yet, e.g. build 3.5.9 + patch 3.5.5).
     && if [ -n "${OPENSSL_PATCH_VERSION}" ]; then \
          patch_url="${OPENSSL_PATCH_URL:-https://raw.githubusercontent.com/openresty/openresty/master/patches/openssl-${OPENSSL_PATCH_VERSION}-sess_set_get_cb_yield.patch}" \
          && echo "Applying OpenSSL patch: ${patch_url}" \
@@ -111,8 +113,8 @@ RUN set -x \
     && curl -LJO --output-dir ${BUILD_DIR} https://github.com/leev/ngx_http_geoip2_module/archive/refs/tags/${NGX_GEOIP2_VERSION}.tar.gz \
     && tar zxf ngx_http_geoip2_module-${NGX_GEOIP2_VERSION}.tar.gz \
     && cd ${BUILD_DIR} \
-# Download ngx_devel_kit
-    && curl -LJO --output-dir ${BUILD_DIR} https://github.com/vision5/ngx_devel_kit/archive/refs/tags/v${NGX_DEVEL_KIT_VERSION}.tar.gz \
+# Download the OpenResty-maintained ngx_devel_kit fork for NGINX 1.31.3+ support
+    && curl -LJO --output-dir ${BUILD_DIR} https://github.com/openresty/ngx_devel_kit/archive/refs/tags/v${NGX_DEVEL_KIT_VERSION}.tar.gz \
     && tar zxf ngx_devel_kit-${NGX_DEVEL_KIT_VERSION}.tar.gz \
     && cd ${BUILD_DIR} \
 # Download echo-nginx-module
@@ -142,7 +144,7 @@ RUN set -x \
     && cd ${BUILD_DIR} \
 # Install brotli
     && curl -Lo brotli-${BROTLI_VERSION}.tar.gz https://github.com/google/brotli/archive/refs/tags/v${BROTLI_VERSION}.tar.gz \
-    && curl -Lo ngx_brotli-${NGX_BROTLI_VERSION}.tar.gz https://github.com/google/ngx_brotli/archive/refs/heads/${NGX_BROTLI_VERSION}.tar.gz \
+    && curl -Lo ngx_brotli-${NGX_BROTLI_VERSION}.tar.gz https://github.com/google/ngx_brotli/archive/${NGX_BROTLI_VERSION}.tar.gz \
     && tar -zxf brotli-${BROTLI_VERSION}.tar.gz \
     && cd brotli-${BROTLI_VERSION} \
     && mkdir out && cd out \
@@ -291,6 +293,7 @@ RUN set -x \
 # Create the directories required for NGINX dependencies
     && mkdir -p ${DATA_DIR} ${LOGS_DIR} \
 # Install required packages
+    && microdnf update -y \
     && microdnf install -y gd libxslt libxml2 \
     && microdnf clean all
 

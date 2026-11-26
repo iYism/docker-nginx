@@ -14,10 +14,10 @@ ARG BUILD_DIR=/tmp/.build.nginx
 FROM rockylinux:9 AS builder
 LABEL maintainer="iYism <admin@iyism.com>"
 
-# Component versions (checked 2026-11-03).
+# Component versions (checked 2026-11-26).
 # Keep OpenSSL on 3.5 LTS for the OpenResty session callback patch below.
-ENV NGINX_VERSION=1.31.8 \
-    ZLIB_VERSION=1.3.2 \
+ENV NGINX_VERSION=1.31.10 \
+    ZLIB_VERSION=1.4 \
     PCRE2_VERSION=10.49 \
     OPENSSL_VERSION=3.5.9 \
     OPENSSL_PATCH_VERSION=3.5.5 \
@@ -28,12 +28,12 @@ ENV NGINX_VERSION=1.31.8 \
     NGX_BROTLI_VERSION=53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1 \
     NGX_GEOIP2_VERSION=3.4 \
     NGX_DEVEL_KIT_VERSION=0.3.6 \
-    LUAJIT_VERSION=2.1-20261023 \
+    LUAJIT_VERSION=2.1-20261117 \
     ECHO_NGINX_VERSION=0.66 \
-    LUA_NGINX_VERSION=0.10.32rc7 \
+    LUA_NGINX_VERSION=0.10.32rc8 \
     LUA_CJSON_VERSION=2.1.0.20 \
-    RESTY_CORE_VERSION=0.1.35rc2 \
-    RESTY_LOCK_VERSION=0.09 \
+    RESTY_CORE_VERSION=0.1.35rc3 \
+    RESTY_LOCK_VERSION=0.10 \
     RESTY_LRUCACHE_VERSION=0.15
 
 # Set environment variables for the build stage

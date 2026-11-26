@@ -11,8 +11,8 @@ Built on **Rocky Linux 9**, this repository provides a custom Docker image for N
 
 ## Components
 
-* **NGINX**: Version `1.31.8`
-* **zlib**: Version `1.3.2`
+* **NGINX**: Version `1.31.10` (mainline)
+* **zlib**: Version `1.4`
 * **PCRE2**: Version `10.49`
 * **OpenSSL**: Version `3.5.9` (3.5 LTS)
 * **geoip-api-c**: Version `1.6.12`
@@ -21,24 +21,21 @@ Built on **Rocky Linux 9**, this repository provides a custom Docker image for N
 * **ngx_brotli**: Commit `53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1`
 * **ngx_http_geoip2_module**: Version `3.4`
 * **ngx_devel_kit**: Version `0.3.6` (OpenResty-maintained fork)
-* **LuaJIT**: Version `2.1-20261023`
+* **LuaJIT**: Version `2.1-20261117`
 * **echo-nginx-module**: Version `0.66`
-* **lua-nginx-module**: Version `0.10.32rc7`
+* **lua-nginx-module**: Version `0.10.32rc8`
 * **lua-cjson**: Version `2.1.0.20`
-* **lua-resty-core**: Version `0.1.35rc2`
-* **lua-resty-lock**: Version `0.09`
+* **lua-resty-core**: Version `0.1.35rc3`
+* **lua-resty-lock**: Version `0.10`
 * **lua-resty-lrucache**: Version `0.15`
 
-This image continues to compile upstream NGINX directly. OpenResty `1.31.8.1`
-uses the same NGINX `1.31.8` core, but is a separate distribution.
-Component versions were checked against upstream releases on 2026-11-03.
+This image compiles upstream NGINX directly. The Lua module and lua-resty-core
+use the matching tags shipped in [OpenResty 1.31.9.1](https://openresty.org/en/changelog-1031009.html).
+Component versions were checked against upstream releases on 2026-11-26.
 OpenSSL stays on the [latest 3.5 LTS release](https://openssl-library.org/source/)
 because the existing OpenResty
 `3.5.5-sess_set_get_cb_yield` patch does not apply cleanly to OpenSSL `4.1.0`.
-The Lua module and lua-resty-core tags are paired to match their required ABI.
-zlib, geoip-api-c, ngx_http_geoip2_module, lua-resty-lock, and lua-resty-lrucache
-are already at their latest release tags. Rocky Linux packages are updated in
-both build and runtime stages.
+Both image stages use Rocky Linux 9 and update their packages from its repositories.
 
 ## Quick Start
 
